@@ -122,3 +122,7 @@ context:
 Once Bob has gathered the context, it is up to Bob to decide how to act on the intent. CUE does not prescribe how a system interprets contextual information, performs a task, or presents the result.
 
 Each context request is subject to the access controls of the system providing the Cue Card. Receiving a Cue or a reference to a Cue Card does not in itself grant access to the information at that address.
+
+# Examples
+
+See the [examples](examples/README.md) for Cues and Cue Cards demonstrating the protocol in different domains.

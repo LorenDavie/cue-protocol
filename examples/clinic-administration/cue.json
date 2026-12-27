@@ -1,0 +1,4 @@
+{
+  "intent": "Draft a concise appointment confirmation message. Do not send it.",
+  "context": "https://booking.example.com/appointments/appt-217.md"
+}

@@ -1,0 +1,4 @@
+{
+  "intent": "Implement the CSV export feature described in this issue.",
+  "context": "https://issues.example.com/tickets/issue-148.md"
+}

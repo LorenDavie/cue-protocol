@@ -1,0 +1,4 @@
+{
+  "intent": "Show the recipe.",
+  "context": "https://recipes.example.com/cue/chickpea-salad.md"
+}

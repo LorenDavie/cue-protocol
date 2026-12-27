@@ -1,0 +1,4 @@
+{
+  "intent": "Prepare a packaging inspection checklist for this work order.",
+  "context": "https://production.example.com/work-orders/wo-1042.md"
+}
