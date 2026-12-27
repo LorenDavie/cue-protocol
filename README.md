@@ -13,15 +13,20 @@ CUE stands for Context Ubiquity Exchange:
 * **Exchange**: descriptes a protocol for the exchange of context in a ubiquitous manner
 
 This document describes the CUE Protocol, an extremely lightweight protocol for context exchange between systems.
+
 ## Wait, Isn't This Just MCP?
+
 There is some overlapping territory, but there are important differences:
 1. CUE is context centric, whereas MCP is capability centric.  CUE is not for accessing or describing the capabilities of a system per se, but rather providing contextual information related to a specific request.
 2. CUE is not AI specific.  Although many, many of the relevant use cases for CUE are AI-related, there is nothing specific in CUE about AI, it's just about portable context.  You could think of CUE as a machine readable HTML form submission.
 3. CUE can describe information in a cross-system manner, sending agents to other systems and domains to acquire additional contextual information.
 
 ## Wait, Isn't this Just the World Wide Web?
+
 It's actually about 99% the web, but with a little more on top to make this tailored to the problem of portable context.  Requests to retrieve Cue Cards are just regular HTTP GET requests.  All issues like network traversal, hand shaking, wire encryption, authentication and authorization and so forth are just what has been implemented by the web.  We're not reinventing it, we're just adding a little more on top.
+
 ---
+
 # Protocol
 ![](cue-protocol.png)
 
