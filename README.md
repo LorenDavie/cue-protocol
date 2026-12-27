@@ -20,7 +20,7 @@ There is some overlapping territory, but there are important differences:
 3. CUE can describe information in a cross-system manner, sending agents to other systems and domains to acquire additional contextual information.
 
 ## Wait, Isn't this Just the World Wide Web?
-It's actually about 99% the web, but with a little more on top to make this tailored to the problem of portable context.  Network activity initiatied with CUE are just regular HTTP requests.  All issues like network traversal, hand shaking, wire encryption, authentication and authorization and so forth are just what has been implemented by the web.  We're not reinventing it, we're just adding a little more on top.
+It's actually about 99% the web, but with a little more on top to make this tailored to the problem of portable context.  Requests to retrieve Cue Cards are just regular HTTP GET requests.  All issues like network traversal, hand shaking, wire encryption, authentication and authorization and so forth are just what has been implemented by the web.  We're not reinventing it, we're just adding a little more on top.
 ---
 # Protocol
 ![](cue-protocol.png)
@@ -34,11 +34,13 @@ A Cue is a request from one system to another. It contains two pieces of informa
 * **Intent**: a description of what the sender would like the receiver to do.
 * **Context**: a URL at which the receiver can obtain the information relevant to the request.
 
+CUE specifies what a Cue contains, but not how it is delivered. It may be passed using an HTTP GET or POST request, or by some other means entirely. Receiving a Cue does not necessarily mean executing its intent.
+
 In the example above, Alice sends Bob a Cue asking him to show a recipe. Rather than including the recipe in the request, Alice tells Bob where he can get it. The recipe is maintained by Carol, who need not be the system that sent the Cue.
 
 ## The Cue Card
 
-Bob makes an HTTP request to the context URL and Carol responds with a Cue Card. A Cue Card is a Markdown document containing contextual information, with metadata in a section at the beginning of the document (commonly known as front matter).
+Bob makes an HTTP GET request to the context URL and Carol responds with a Cue Card. A Cue Card is a Markdown document containing contextual information, with metadata in a section at the beginning of the document (commonly known as front matter).
 
 A Cue Card may itself contain a `context` field in its metadata, pointing to another Cue Card. For example, a recipe might refer to a separate document describing a particular cooking technique. That document might in turn refer to other contextual information, maintained on an entirely different system.
 
