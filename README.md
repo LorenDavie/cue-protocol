@@ -2,28 +2,28 @@
 Definition of the Context Ubiquity Exchange protocol
 
 ## Problem
-Modern technology is well on their way to achieving *expertise abundance*: systems (often AI powered) that have the capability to intelligently execute tasks with high levels of quality.  However, the new bottleneck is passing these systems sufficient levels of context (situational background and briefings) to execute those tasks.
+Modern technology is well on its way to achieving *expertise abundance*: a state in which systems (often AI-powered) have the capability to intelligently execute tasks to a high standard.  However, the new bottleneck is providing these systems with sufficient context (situational background and briefings) to execute those tasks.
 
-Frequently there is a requirement for systems, autonomous and otherwise, to understand the context around a request.  Context answers follow-up questions around a request (the kinds of things that might show up in a web form, for example).  Armed with context, the receiver system can then take action.
+Frequently there is a requirement for systems, autonomous and otherwise, to understand the context around a request.  Context answers follow-up questions around a request (the kinds of things that might show up in a web form, for example).  Armed with context, the receiving system can then take action.
 
 ## Proposal: the CUE
 CUE stands for Context Ubiquity Exchange:
-* **Context**: the information that surrounds and is relevant to a command, prompt, question or other inquiry, that would be required in order to address the inquiry.
-* **Ubiquity**: implies the universal portability of that context in a lightweight non-proprietary format.
-* **Exchange**: descriptes a protocol for the exchange of context in a ubiquitous manner
+* **Context**: the information surrounding a command, prompt, question or other inquiry that is required in order to address it.
+* **Ubiquity**: the universal portability of that context in a lightweight, non-proprietary format.
+* **Exchange**: a protocol for the exchange of context in a ubiquitous manner.
 
 This document describes the CUE Protocol, an extremely lightweight protocol for context exchange between systems.
 
 ## Wait, Isn't This Just MCP?
 
 There is some overlapping territory, but there are important differences:
-1. CUE is context centric, whereas MCP is capability centric.  CUE is not for accessing or describing the capabilities of a system per se, but rather providing contextual information related to a specific request.
-2. CUE is not AI specific.  Although many, many of the relevant use cases for CUE are AI-related, there is nothing specific in CUE about AI, it's just about portable context.  You could think of CUE as a machine readable HTML form submission.
-3. CUE can describe information in a cross-system manner, sending agents to other systems and domains to acquire additional contextual information.
+1. CUE is context-centric, whereas MCP is capability-centric.  CUE is not for accessing or describing the capabilities of a system per se, but rather for providing contextual information related to a specific request.
+2. CUE is not AI-specific.  Although many, many of the relevant use cases for CUE are AI-related, there is nothing AI-specific about CUE; it's just about portable context.  You could think of CUE as a machine-readable HTML form submission.
+3. CUE can describe information in a cross-system manner, pointing receivers to other systems and domains to acquire additional contextual information.
 
-## Wait, Isn't this Just the World Wide Web?
+## Wait, Isn't This Just the World Wide Web?
 
-It's actually about 99% the web, but with a little more on top to make this tailored to the problem of portable context.  Requests to retrieve Cue Cards are just regular HTTP GET requests.  All issues like network traversal, hand shaking, wire encryption, authentication and authorization and so forth are just what has been implemented by the web.  We're not reinventing it, we're just adding a little more on top.
+It's actually about 99% the web, but with a little more on top to address the problem of portable context.  Requests to retrieve Cue Cards are just regular HTTP GET requests.  Issues like network traversal, handshaking, wire encryption, authentication and authorization are all handled using the web's existing mechanisms.  We're not reinventing it; we're just adding a little more on top.
 
 ---
 
