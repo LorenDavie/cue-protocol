@@ -6,6 +6,8 @@ Modern technology is well on its way to achieving *expertise abundance*: a state
 
 Frequently there is a requirement for systems, autonomous and otherwise, to understand the context around a request.  Context answers follow-up questions around a request (the kinds of things that might show up in a web form, for example).  Armed with context, the receiving system can then take action.
 
+Much of the context required to address a request already exists, but it is scattered across different systems.  Getting it from one system to another generally involves manual intervention, copying information or building a custom integration. There is a need for a standardized way to exchange that context, regardless of where it is maintained or where it is needed.
+
 ## Proposal: the CUE
 CUE stands for Context Ubiquity Exchange:
 * **Context**: the information surrounding a command, prompt, question or other inquiry that is required in order to address it.
@@ -24,6 +26,12 @@ There is some overlapping territory, but there are important differences:
 ## Wait, Isn't This Just the World Wide Web?
 
 It's actually about 99% the web, but with a little more on top to address the problem of portable context.  Requests to retrieve Cue Cards are just regular HTTP GET requests.  Issues like network traversal, handshaking, wire encryption, authentication and authorization are all handled using the web's existing mechanisms.  We're not reinventing it; we're just adding a little more on top.
+
+## What CUE Doesn't Do
+
+CUE is a protocol, not a knowledge management system. It does not prescribe how context is stored, generated or maintained, or how the receiving system interprets or uses it. It simply provides a way for systems to exchange context.
+
+There is no central CUE service, registry or infrastructure that a system has to use. Anyone can implement the protocol independently.
 
 ---
 
