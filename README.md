@@ -130,3 +130,7 @@ See the [examples](examples/README.md) for Cues and Cue Cards demonstrating the 
 # Reference Implementation
 
 See the [reference implementation](reference/README.md) for a runnable demonstration with three Python HTTP servers exchanging Cues and Cue Cards backed by SQLite.
+
+# Plugins
+
+- [Obsidian](plugins/obsidian/README.md): expose Markdown notes as Cue Cards, send Cues and add context references.

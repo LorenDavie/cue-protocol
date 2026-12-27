@@ -4,6 +4,7 @@ from contextlib import closing
 from http.server import ThreadingHTTPServer
 import io
 import json
+import os
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -227,6 +228,26 @@ class ReferenceInProcessTests(ReferenceContract, unittest.TestCase):
         if status >= 400:
             raise HTTPError(url, status, "HTTP error", None, io.BytesIO(content))
         return content.decode("utf-8")
+
+
+class ObsidianPortTests(unittest.TestCase):
+    def test_extra_local_origin_is_explicitly_enabled(self):
+        url = "http://localhost:8765/context/example"
+        with patch.dict(os.environ, {"CUE_OBSIDIAN_PORT": ""}):
+            with self.assertRaises(ValueError):
+                common.local_url(url)
+        with patch.dict(os.environ, {"CUE_OBSIDIAN_PORT": "8765"}):
+            self.assertEqual(common.local_url(url), url)
+            for invalid in (
+                "http://localhost:8766/context/example",
+                "http://example.com:8765/context/example",
+                "https://localhost:8765/context/example",
+            ):
+                with self.subTest(url=invalid), self.assertRaises(ValueError):
+                    common.local_url(invalid)
+        with patch.dict(os.environ, {"CUE_OBSIDIAN_PORT": "999999"}):
+            with self.assertRaises(ValueError):
+                common.local_url(url)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+{
+  "id": "cue-protocol",
+  "name": "CUE Protocol",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Expose notes as Cue Cards and exchange context with other applications.",
+  "author": "CUE Protocol",
+  "isDesktopOnly": true
+}

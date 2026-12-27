@@ -9,6 +9,7 @@ from urllib.request import (
     build_opener,
 )
 import json
+import os
 import sqlite3
 
 HERE = Path(__file__).resolve().parent
@@ -26,13 +27,17 @@ def database(peer):
 
 
 def local_url(url):
-    """Only allow the three local demo providers (not arbitrary web URLs)."""
+    """Allow demo providers and an explicitly enabled Obsidian port only."""
     if not isinstance(url, str):
         raise ValueError("A context URL must be a string.")
     parsed = urlsplit(url)
-    if parsed.scheme != "http" or parsed.netloc not in {
-        f"localhost:{port}" for port in PEERS.values()
-    }:
+    allowed = {f"localhost:{port}" for port in PEERS.values()}
+    obsidian_port = os.environ.get("CUE_OBSIDIAN_PORT", "")
+    if obsidian_port.isascii() and obsidian_port.isdecimal() and len(obsidian_port) <= 5:
+        port = int(obsidian_port)
+        if 1024 <= port <= 65535:
+            allowed.add(f"localhost:{port}")
+    if parsed.scheme != "http" or parsed.netloc not in allowed:
         raise ValueError(f"URL is outside the local demonstration: {url}")
     return url
 

@@ -126,3 +126,20 @@ The tests exercise the HTTP handlers in process and repeat the same tests
 over real loopback HTTP servers on temporary ports. They use temporary
 SQLite databases, so the running demonstration and its data are unaffected.
 The loopback tests are skipped if the environment prohibits socket binding.
+
+## Using the Obsidian plugin
+
+To allow the demo to retrieve Cue Cards exposed by the desktop
+[Obsidian plugin](../plugins/obsidian/README.md), start it with an explicit
+additional local port:
+
+```sh
+CUE_OBSIDIAN_PORT=8765 ./reference/start.sh
+```
+
+Expose a note in Obsidian, then use **Send Cue** with
+`http://localhost:8002/cue` as its destination. Bob will retrieve the note
+and any referenced Cue Cards and return them as usual. The optional setting
+allows only the specified `localhost` HTTP origin in addition to the three
+demo peers; arbitrary external URLs remain blocked. If you configure a
+different plugin port, specify that port instead.
