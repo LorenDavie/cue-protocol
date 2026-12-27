@@ -34,17 +34,73 @@ A Cue is a request from one system to another. It contains two pieces of informa
 * **Intent**: a description of what the sender would like the receiver to do.
 * **Context**: a URL at which the receiver can obtain the information relevant to the request.
 
-CUE specifies what a Cue contains, but not how it is delivered. It may be passed using an HTTP GET or POST request, or by some other means entirely. Receiving a Cue does not necessarily mean executing its intent.
+A Cue must be represented as a JSON object. CUE specifies how a Cue is represented, but not how it is delivered. It may be passed as URL-encoded JSON in an HTTP GET request, in the body of an HTTP POST request, or by some other means entirely. Receiving a Cue does not necessarily mean executing its intent.
 
 In the example above, Alice sends Bob a Cue asking him to show a recipe. Rather than including the recipe in the request, Alice tells Bob where he can get it. The recipe is maintained by Carol, who need not be the system that sent the Cue.
 
+**Specification**
+
+Both fields are required and must contain strings.
+
+```json
+{
+  "intent": "<description of intent>",
+  "context": "<HTTP(S) URL>"
+}
+```
+
+**Example**
+
+```json
+{
+  "intent": "Show the recipe.",
+  "context": "https://www.example.com/my-recipe"
+}
+```
+
 ## The Cue Card
 
-Bob makes an HTTP GET request to the context URL and Carol responds with a Cue Card. A Cue Card is a Markdown document containing contextual information, with metadata in a section at the beginning of the document (commonly known as front matter).
+Bob makes an HTTP GET request to the context URL and Carol responds with a Cue Card. A Cue Card is a Markdown document containing contextual information, with optional YAML metadata in a section at the beginning of the document (commonly known as front matter).
 
 A Cue Card may itself contain a `context` field in its metadata, pointing to another Cue Card. For example, a recipe might refer to a separate document describing a particular cooking technique. That document might in turn refer to other contextual information, maintained on an entirely different system.
 
 A receiver can follow these references as needed to assemble the context required to address the original request. There is no need for the sender to gather all this information into a single document, or to maintain copies of information that is already available elsewhere.
+
+**Specification**
+
+```text
+---
+context: <HTTP(S) URL>  # optional
+# Other application-specific metadata may be included.
+---
+
+<Markdown content>
+```
+
+The front matter can be omitted if there is no metadata.
+
+**Example**
+
+```markdown
+---
+context: https://www.example.com/other-info
+---
+
+# Garlic Butter Pasta
+
+## Ingredients
+* 200 g pasta
+* 2 tbsp butter
+* 2 cloves garlic, minced
+* Salt and pepper to taste
+
+## Instructions
+1. Cook the pasta, reserving a little of the cooking water.
+2. Gently cook the garlic in the butter.
+3. Toss the pasta with the garlic butter and a splash of
+   reserved pasta water to form a sauce.
+4. Season and serve.
+```
 
 ## Processing the Cue
 
