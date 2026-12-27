@@ -62,7 +62,7 @@ Both fields are required and must contain strings.
 
 Bob makes an HTTP GET request to the context URL and Carol responds with a Cue Card. A Cue Card is a Markdown document containing contextual information, with optional YAML metadata in a section at the beginning of the document (commonly known as front matter).
 
-A Cue Card may itself contain a `context` field in its metadata, pointing to another Cue Card. For example, a recipe might refer to a separate document describing a particular cooking technique. That document might in turn refer to other contextual information, maintained on an entirely different system.
+A Cue Card may itself contain a `context` field in its metadata, pointing to one or more other Cue Cards. Its value may be a single HTTP(S) URL or a YAML list of HTTP(S) URLs. The `context` key is reserved for this purpose and must not be used for any other purpose. CUE imposes no restrictions on other metadata keys. For example, a recipe might refer to a separate document describing a particular cooking technique. That document might in turn refer to other contextual information, maintained on an entirely different system.
 
 A receiver can follow these references as needed to assemble the context required to address the original request. There is no need for the sender to gather all this information into a single document, or to maintain copies of information that is already available elsewhere.
 
@@ -70,7 +70,7 @@ A receiver can follow these references as needed to assemble the context require
 
 ```text
 ---
-context: <HTTP(S) URL>  # optional
+context: <HTTP(S) URL or list of HTTP(S) URLs>  # optional
 # Other application-specific metadata may be included.
 ---
 
@@ -83,7 +83,9 @@ The front matter can be omitted if there is no metadata.
 
 ```markdown
 ---
-context: https://www.example.com/other-info
+context:
+  - https://www.example.com/other-info
+  - https://www.example.org/pasta-guide
 ---
 
 # Garlic Butter Pasta
