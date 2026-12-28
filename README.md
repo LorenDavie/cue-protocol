@@ -1,6 +1,10 @@
 # cue-protocol
 Definition of the Context Ubiquity Exchange protocol
 
+On Github:
+
+[https://github.com/LorenDavie/cue-protocol](https://github.com/LorenDavie/cue-protocol)
+
 ## Problem
 Modern technology is well on its way to achieving *expertise abundance*: a state in which systems (often AI-powered) have the capability to intelligently execute tasks to a high standard.  However, the new bottleneck is providing these systems with sufficient context (situational background and briefings) to execute those tasks.
 

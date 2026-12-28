@@ -5,10 +5,6 @@ Three identical Python HTTP servers (Alice, Bob and Carol) each have their
 own SQLite database. Any of them can send a Cue, receive a Cue or provide
 a Cue Card. There is no AI, central registry or shared database.
 
-On Github:
-
-[https://github.com/LorenDavie/cue-protocol](https://github.com/LorenDavie/cue-protocol)
-
 ## Run it
 
 Requires Python 3 (3.9 or newer) and Bash. From the repository root:
