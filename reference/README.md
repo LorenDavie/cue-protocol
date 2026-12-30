@@ -56,8 +56,8 @@ For the software-development example the exchange looks like this:
 
 1. Alice sends Bob a Cue asking him to implement an export feature.
 2. Bob retrieves the issue from Carol.
-3. The issue's Cue Card references coding conventions on Alice and data
-   export guidelines on Bob.
+3. The issue's Cue Card references coding conventions on Alice (a plain
+   URL) and data export guidelines on Bob (an annotated reference).
 4. Bob retrieves both referenced cards and returns the three original
    Markdown documents, with their source URLs and the Cue's intent.
 
@@ -93,10 +93,14 @@ SQLite schema and JSON response format are choices made by this demo.
 Other implementations can use different transports for Cues, storage
 mechanisms, and ways of reporting or executing the result.
 
-The receiver follows all referenced Cue Cards, deduplicating URLs and
-handling circular references. A failed retrieval reports an error rather
-than silently returning incomplete context. The intent is displayed,
-never executed.
+The receiver attempts to retrieve the primary Cue Card. If retrieval
+fails, the demo reports an HTTP error. For additional context, the demo
+chooses to follow all references, ignoring advisory labels, deduplicating
+URLs and handling circular references. Failed additional retrievals,
+invalid reference metadata and the traversal limit produce warnings in
+the JSON response (and CLI) without discarding successfully retrieved
+cards. Other CUE receivers may follow any, all or none of the additional
+references. The intent is displayed, never executed.
 
 This is intentionally **not a production server**. It binds to loopback
 only, restricts outgoing requests to the three demo origins and does not

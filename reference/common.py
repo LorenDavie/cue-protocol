@@ -26,11 +26,19 @@ def database(peer):
     return sqlite3.connect(DATA / f"{peer.lower()}.sqlite3")
 
 
+def context_url(url):
+    """Validate the shape of a protocol URL, independently of demo access policy."""
+    if not isinstance(url, str) or any(char.isspace() for char in url):
+        raise ValueError("A context URL must be an HTTP(S) URL string.")
+    parsed = urlsplit(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("A context URL must be an HTTP(S) URL.")
+    return url
+
+
 def local_url(url):
     """Allow demo providers and an explicitly enabled Obsidian port only."""
-    if not isinstance(url, str):
-        raise ValueError("A context URL must be a string.")
-    parsed = urlsplit(url)
+    parsed = urlsplit(context_url(url))
     allowed = {f"localhost:{port}" for port in PEERS.values()}
     obsidian_port = os.environ.get("CUE_OBSIDIAN_PORT", "")
     if obsidian_port.isascii() and obsidian_port.isdecimal() and len(obsidian_port) <= 5:

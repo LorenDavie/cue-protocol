@@ -9,13 +9,13 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from common import MAX_BYTES, PEERS, database, local_url, peer_url, request
+from common import MAX_BYTES, PEERS, context_url, database, local_url, peer_url, request
 
 MAX_CARDS = 32
 
 
 def card_references(markdown):
-    """Extract the reserved context key from optional YAML front matter."""
+    """Extract context URLs; this demo ignores advisory labels."""
     lines = markdown.splitlines()
     if not lines or lines[0] != "---":
         return []
@@ -33,35 +33,60 @@ def card_references(markdown):
     if "context" not in metadata:
         return []
     references = metadata["context"]
-    if isinstance(references, str):
+    if isinstance(references, (str, dict)):
         references = [references]
     if not isinstance(references, list):
-        raise ValueError("Cue Card context must be a URL or a list of URLs.")
-    return [local_url(url) for url in references]
+        raise ValueError("Cue Card context must be a reference or a list of references.")
+    urls = []
+    for reference in references:
+        if isinstance(reference, dict):
+            if "label" in reference and not isinstance(reference["label"], str):
+                raise ValueError("A context reference label must be a string.")
+            reference = reference.get("url")
+        urls.append(context_url(reference))
+    return urls
 
 
 def resolve(url):
-    """Retrieve the context graph once per URL (including circular references)."""
+    """Attempt primary context, then best-effort traversal of additional context."""
     cards = []
+    warnings = []
     visited = set()
+    limit_reached = False
 
-    def visit(url):
-        url = local_url(url)
+    def visit(url, primary=False):
+        nonlocal limit_reached
         if url in visited:
             return
         if len(visited) >= MAX_CARDS:
-            raise ValueError("Too many referenced Cue Cards.")
+            if not limit_reached:
+                warnings.append(
+                    "Too many referenced Cue Cards; traversal stopped at the demo limit."
+                )
+                limit_reached = True
+            return
         visited.add(url)
         try:
-            markdown = request(url)
-        except (URLError, OSError) as error:
-            raise ValueError(f"Could not retrieve {url}: {error}") from error
+            markdown = request(local_url(url))
+        except (URLError, OSError, ValueError) as error:
+            detail = f"Could not retrieve {url}: {error}"
+            if primary:
+                raise ValueError(detail) from error
+            warnings.append(detail)
+            return
         cards.append({"url": url, "markdown": markdown})
-        for reference in card_references(markdown):
+        try:
+            references = card_references(markdown)
+        except (ValueError, yaml.YAMLError) as error:
+            warnings.append(
+                f"Could not read additional context references in {url}: {error}"
+            )
+            return
+        for reference in references:
             visit(reference)
 
-    visit(url)
-    return cards
+    visit(url, primary=True)
+    return cards, warnings
 
 
 def validate_cue(cue):
@@ -147,11 +172,14 @@ class Handler(BaseHTTPRequestHandler):
                 )
             else:
                 # CUE leaves interpretation and execution entirely to the receiver.
+                cards, warnings = resolve(body["context"])
                 result = {
                     "receiver": self.peer,
                     "intent": body["intent"],
-                    "cards": resolve(body["context"]),
+                    "cards": cards,
                 }
+                if warnings:
+                    result["warnings"] = warnings
             self.json_response(200, result)
         except (URLError, OSError, ValueError, yaml.YAMLError) as error:
             self.json_response(502, {"error": f"Context exchange failed: {error}"})

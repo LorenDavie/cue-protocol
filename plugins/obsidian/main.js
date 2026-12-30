@@ -22,16 +22,33 @@ function contextUrl(value) {
     return value;
 }
 
+function isMapping(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date);
+}
+
+function referenceUrl(reference) {
+    if (isMapping(reference)) {
+        if (Object.prototype.hasOwnProperty.call(reference, 'label') && typeof reference.label !== 'string') {
+            throw new Error('A context reference label must be a string.');
+        }
+        return contextUrl(reference.url);
+    }
+    return contextUrl(reference);
+}
+
 function references(metadata) {
     if (metadata == null) return [];
-    if (typeof metadata !== 'object' || Array.isArray(metadata) || metadata instanceof Date) {
+    if (!isMapping(metadata)) {
         throw new Error('Cue Card front matter must be a YAML mapping.');
     }
     if (!Object.prototype.hasOwnProperty.call(metadata, 'context')) return [];
     const value = metadata.context;
-    if (typeof value === 'string') return [contextUrl(value)];
-    if (Array.isArray(value)) return value.map(contextUrl);
-    throw new Error('The reserved context property must be a URL or a list of URLs.');
+    if (!Array.isArray(value) && typeof value !== 'string' && !isMapping(value)) {
+        throw new Error('The reserved context property must be a reference or a list of references.');
+    }
+    const entries = Array.isArray(value) ? value : [value];
+    for (const entry of entries) referenceUrl(entry);
+    return entries;
 }
 
 function validateCard(markdown) {
@@ -228,12 +245,15 @@ class CuePlugin extends Plugin {
         if (changed) this.run(() => this.persist());
     }
 
-    async addReference(file, value) {
+    async addReference(file, value, label = '') {
         const url = contextUrl(value.trim());
+        const annotation = label.trim();
         validateCard(await this.app.vault.read(file));
         await this.app.fileManager.processFrontMatter(file, metadata => {
             const existing = references(metadata);
-            if (!existing.includes(url)) metadata.context = [...existing, url];
+            if (!existing.some(reference => referenceUrl(reference) === url)) {
+                metadata.context = [...existing, annotation ? { url, label: annotation } : url];
+            }
         });
         new Notice('Context reference added.');
     }
@@ -417,6 +437,7 @@ class ReferenceModal extends CueModal {
         this.setTitle('Add context reference');
         this.contentEl.createEl('p', { text: this.file.path });
         let value = '';
+        let label = '';
         let urlInput;
         new Setting(this.contentEl).setName('Exposed local note').addDropdown(dropdown => {
             dropdown.addOption('', 'Select a note…');
@@ -433,8 +454,10 @@ class ReferenceModal extends CueModal {
                 urlInput = input;
                 input.setPlaceholder('https://example.com/context/…').onChange(text => { value = text; });
             });
+        new Setting(this.contentEl).setName('Label (optional)').setDesc('Describe the contents of the referenced Cue Card.')
+            .addText(input => input.setPlaceholder('Client proposal guidelines').onChange(text => { label = text; }));
         new Setting(this.contentEl).addButton(button => button.setButtonText('Add reference').setCta().onClick(() => this.perform(button, async () => {
-            await this.plugin.addReference(this.file, value);
+            await this.plugin.addReference(this.file, value, label);
             this.close();
         })));
     }

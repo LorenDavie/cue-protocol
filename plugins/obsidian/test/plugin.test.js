@@ -258,6 +258,40 @@ test('adds context links without destroying other properties or duplicating URLs
     assert.throws(() => references({ context: null }), /reserved context/);
 });
 
+test('accepts annotated references and mixed lists, preserving labels and deduplicating by URL', async t => {
+    const annotated = { url: 'https://example.org/one', label: 'Original description' };
+    const plain = 'https://example.org/two';
+    const unlabeled = { url: 'https://example.org/three' };
+    const first = new TFile('Brief.md', frontMatter({ context: annotated, priority: 'high' }));
+    const { plugin } = await fixture(t, {}, [first]);
+    const cardUrl = await plugin.expose(first);
+    assert.deepEqual(validateCard(first.markdown), [annotated]);
+    await plugin.addReference(first, plain);
+    await plugin.addReference(first, annotated.url, 'Do not replace this label');
+    await plugin.addReference(first, plain, 'Do not duplicate plain URL');
+    const fourth = { url: 'https://example.org/four', label: 'Client guidelines' };
+    await plugin.addReference(first, fourth.url, ' Client guidelines ');
+    assert.deepEqual(validateCard(first.markdown), [annotated, plain, fourth]);
+    assert.match(first.markdown, /"priority":"high"/);
+    const res = await request(plugin.port, pathname(cardUrl));
+    assert.equal(res.status, 200);
+    assert.equal(res.body, first.markdown);
+    assert.deepEqual(references({ context: unlabeled }), [unlabeled]);
+    assert.deepEqual(references({ context: [plain, unlabeled, annotated] }), [plain, unlabeled, annotated]);
+    for (const invalid of [
+        { label: 'Missing URL' },
+        { url: 123 },
+        { url: 'ftp://example.org/card' },
+        { url: plain, label: null },
+        { url: plain, label: 123 },
+        [plain, null],
+    ]) {
+        assert.throws(() => references({ context: invalid }));
+        first.markdown = frontMatter({ context: invalid });
+        assert.equal((await request(plugin.port, pathname(cardUrl))).status, 422);
+    }
+});
+
 test('five note operations are registered and Cue construction is valid', async t => {
     const { plugin, file } = await fixture(t);
     const labels = [];
@@ -310,7 +344,7 @@ test('Python Bob resolves a real plugin context graph', async t => {
     const second = new TFile('Standards.md', '# Standards\n');
     const { plugin } = await fixture(t, {}, [first, second]);
     const secondUrl = await plugin.expose(second);
-    await plugin.addReference(first, secondUrl);
+    await plugin.addReference(first, secondUrl, 'Project standards');
     const firstUrl = await plugin.expose(first);
     // Bob's real HTTP handler needs no database for POST /cue.
     const script = 'from http.server import ThreadingHTTPServer\nfrom server import Handler\ns = ThreadingHTTPServer(("127.0.0.1", 0), Handler)\ns.peer = "Bob"\nprint(s.server_port, flush=True)\ns.serve_forever()';

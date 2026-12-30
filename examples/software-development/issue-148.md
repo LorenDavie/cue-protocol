@@ -1,7 +1,8 @@
 ---
 context:
   - https://engineering.example.org/standards/code-conventions.md
-  - https://product.example.net/guidelines/data-exports.md
+  - url: https://product.example.net/guidelines/data-exports.md
+    label: Data export guidelines
 ---
 
 # Issue 148: Export Orders as CSV

@@ -49,7 +49,7 @@ The CUE Protocol describes two objects: a **Cue** and a **Cue Card**.
 A Cue is a request from one system to another. It contains two pieces of information:
 
 * **Intent**: a description of what the sender would like the receiver to do.
-* **Context**: a URL at which the receiver can obtain the information relevant to the request.
+* **Context**: a URL at which the receiver can obtain the primary contextual information relevant to the request.
 
 A Cue must be represented as a JSON object. CUE specifies how a Cue is represented, but not how it is delivered. It may be passed as URL-encoded JSON in an HTTP GET request, in the body of an HTTP POST request, or by some other means entirely. Receiving a Cue does not necessarily mean executing its intent.
 
@@ -79,7 +79,7 @@ Both fields are required and must contain strings.
 
 Bob makes an HTTP GET request to the context URL and Carol responds with a Cue Card. A Cue Card is a Markdown document containing contextual information, with optional YAML metadata in a section at the beginning of the document (commonly known as front matter).
 
-A Cue Card may itself contain a `context` field in its metadata, pointing to one or more other Cue Cards. Its value may be a single HTTP(S) URL or a YAML list of HTTP(S) URLs. The `context` key is reserved for this purpose and must not be used for any other purpose. CUE imposes no restrictions on other metadata keys. For example, a recipe might refer to a separate document describing a particular cooking technique. That document might in turn refer to other contextual information, maintained on an entirely different system.
+A Cue Card may itself contain a `context` field in its metadata, pointing to other Cue Cards. Its value may be a single reference or a YAML list of references. A reference can be a plain HTTP(S) URL or an annotated reference containing a URL and an optional label. The `context` key is reserved for this purpose and must not be used for any other purpose. CUE imposes no restrictions on other metadata keys. For example, a recipe might refer to a separate document describing a particular cooking technique. That document might in turn refer to other contextual information, maintained on an entirely different system.
 
 A receiver can follow these references as needed to assemble the context required to address the original request. There is no need for the sender to gather all this information into a single document, or to maintain copies of information that is already available elsewhere.
 
@@ -87,7 +87,7 @@ A receiver can follow these references as needed to assemble the context require
 
 ```text
 ---
-context: <HTTP(S) URL or list of HTTP(S) URLs>  # optional
+context: <reference or list of references>  # optional
 # Other application-specific metadata may be included.
 ---
 
@@ -96,13 +96,30 @@ context: <HTTP(S) URL or list of HTTP(S) URLs>  # optional
 
 The front matter can be omitted if there is no metadata.
 
+A reference may be a plain URL:
+
+```yaml
+context: https://example.com/plan/123/
+```
+
+An annotated reference is a YAML mapping with a required `url` (an HTTP(S) URL) and an optional `label` (a free-form string):
+
+```yaml
+context:
+  url: https://example.com/plan/123/
+  label: Current project plan
+```
+
+A list may contain any combination of plain URLs and annotated references. Labels allow receivers to make an informed decision about whether to retrieve additional context without first retrieving it, reducing unnecessary network requests and processing. Labels are purely advisory: CUE does not prescribe a vocabulary, taxonomy or interpretation for them, and receivers are free to use or ignore them. As a recommended practice, labels should describe the contents of the referenced resource rather than prescribe the circumstances under which it should be retrieved.
+
 **Example**
 
 ```markdown
 ---
 context:
   - https://www.example.com/other-info
-  - https://www.example.org/pasta-guide
+  - url: https://www.example.org/pasta-guide
+    label: Pasta cooking techniques
 ---
 
 # Garlic Butter Pasta
@@ -123,9 +140,22 @@ context:
 
 ## Processing the Cue
 
+There is a distinction between the primary context supplied with a Cue and the additional context referenced by Cue Cards:
+
+* **Primary context:** The receiver must attempt to resolve the context URL supplied with the Cue.
+* **Additional context:** The receiver may resolve any, all or none of the context references contained within a Cue Card, at its discretion.
+
+The requirement to attempt to resolve primary context does not imply that resolution must succeed. Receivers should handle unavailable context gracefully. Senders should therefore ensure that the primary Cue Card provides a meaningful starting point, rather than assuming that receivers will recursively retrieve all referenced context.
+
 Once Bob has gathered the context, it is up to Bob to decide how to act on the intent. CUE does not prescribe how a system interprets contextual information, performs a task, or presents the result.
 
 Each context request is subject to the access controls of the system providing the Cue Card. Receiving a Cue or a reference to a Cue Card does not in itself grant access to the information at that address.
+
+### Implementation considerations
+
+Resolving a context URL does not necessarily require a new network transfer. Standard HTTP caching and conditional retrieval mechanisms, such as ETags and `304 Not Modified` responses, may be used.
+
+CUE remains neutral as to how receivers store, process, represent or assimilate context. A receiver might incorporate Cue Card content into an LLM prompt, maintain it within a persistent model session, or use some other internal representation. These are implementation choices, not additional protocol requirements.
 
 # Examples
 

@@ -35,6 +35,8 @@ def main():
     for card in result["cards"]:
         print(f"\n--- Cue Card: {card['url']} ---\n")
         print(card["markdown"], end="" if card["markdown"].endswith("\n") else "\n")
+    for warning in result.get("warnings", []):
+        print(f"Warning: {warning}", file=sys.stderr)
     return 0
 
 

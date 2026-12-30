@@ -32,7 +32,7 @@ Command Palette and search for `CUE Protocol`:
 | **Copy Cue Card URL** | Copy the URL of an exposed note to the clipboard. |
 | **Send Cue…** | Enter an intent and a local HTTP destination. Send the JSON Cue with an HTTP POST, or copy the JSON for another delivery mechanism. The dialog shows the receiver's response. |
 | **Revoke Cue Card access** | Immediately stop serving the note at its URL. Re-exposing creates a new URL. |
-| **Add context reference…** | Select another exposed note or paste an HTTP(S) Cue Card URL. The plugin appends it to the reserved YAML `context` list (without duplicates or overwriting existing references). |
+| **Add context reference…** | Select another exposed note or paste an HTTP(S) Cue Card URL, optionally with a descriptive label. The plugin appends it to the reserved YAML `context` list (without duplicate URLs or overwriting existing references or labels). |
 
 Only applicable commands appear. The settings page also lists exposed notes
 and allows copying their URLs or revoking access.
@@ -52,10 +52,17 @@ front matter through Obsidian's API:
 ---
 context:
   - https://example.com/client-guidelines
+  - url: https://example.com/project-plan
+    label: Current project plan
 ---
 
 # Project brief
 ```
+
+Plain URLs, annotated references (including a single reference outside a
+list), and mixed lists can all be exposed. The label is optional and
+advisory: it describes the referenced resource to help a receiver decide
+whether to retrieve it. Leaving the dialog's label blank adds a plain URL.
 
 The context property is reserved by CUE. If an existing note uses it for
 another purpose, the plugin reports an error instead of exposing an invalid
@@ -76,9 +83,11 @@ CUE_OBSIDIAN_PORT=8765 ./reference/start.sh
 4. Enter an intent, for example `Show this note.`
 5. Use `http://localhost:8002/cue` as the destination (the default) and send.
 
-Bob retrieves the actual Markdown from Obsidian and resolves its context
-references. His JSON response appears in the Send Cue dialog. For the demo,
-references must point to the allowed local providers, not external websites.
+Bob retrieves the primary Markdown from Obsidian and attempts to resolve
+all its additional context references (a demo choice, not a protocol
+requirement). His JSON response appears in the Send Cue dialog. For the demo,
+references must point to the allowed local providers, not external websites;
+unavailable additional references are reported as warnings.
 
 You can also copy the URL and use `curl '<copied URL>'` to verify that it
 serves the current note. Revoke access and repeat: the response is now 404.

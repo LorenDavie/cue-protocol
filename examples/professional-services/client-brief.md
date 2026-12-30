@@ -1,5 +1,7 @@
 ---
-context: https://clients.example.org/procurement/proposal-guidelines.md
+context:
+  url: https://clients.example.org/procurement/proposal-guidelines.md
+  label: Client proposal guidelines
 ---
 
 # Website Refresh Brief

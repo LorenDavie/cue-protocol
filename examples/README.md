@@ -28,7 +28,7 @@ A production planning system asks a quality inspection application to prepare a 
 
 ## Software development — implement a feature
 
-An issue tracker sends a feature request to a coding assistant. The issue references both engineering standards and product export guidelines, maintained in different systems.
+An issue tracker sends a feature request to a coding assistant. The issue references both engineering standards and product export guidelines, maintained in different systems. Its context list mixes a plain URL and an annotated reference.
 
 * [Cue](software-development/cue.json)
 * [Cue Card: issue-148.md](software-development/issue-148.md) — `https://issues.example.com/tickets/issue-148.md`
@@ -44,7 +44,7 @@ A booking system passes appointment details to a messaging assistant for draftin
 
 ## Professional services — draft a proposal outline
 
-A freelancer’s new business application sends a prospective engagement to a proposal assistant. The project brief references proposal guidelines maintained by the prospective client.
+A freelancer’s new business application sends a prospective engagement to a proposal assistant. The project brief uses a single annotated reference to proposal guidelines maintained by the prospective client.
 
 * [Cue](professional-services/cue.json)
 * [Cue Card: client-brief.md](professional-services/client-brief.md) — `https://projects.example.com/briefs/website-refresh.md`

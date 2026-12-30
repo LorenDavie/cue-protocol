@@ -77,6 +77,7 @@ class ReferenceContract:
                 result = self.send(example)
                 self.assertEqual(result["receiver"], "Bob")
                 self.assertEqual(len(result["cards"]), count)
+                self.assertNotIn("warnings", result)
                 self.assertTrue(result["intent"])
                 for card in result["cards"]:
                     self.assertIn("http://localhost:", card["url"])
@@ -107,8 +108,11 @@ class ReferenceContract:
     def test_cycle_and_duplicate_references(self):
         one = peer_url("Alice") + "/cycle-a"
         two = peer_url("Carol") + "/cycle-b"
-        self.insert("Alice", "/cycle-a", f"---\ncontext: [{two}, {two}]\n---\nCard A")
-        self.insert("Carol", "/cycle-b", f"---\ncontext: {one}\n---\nCard B")
+        self.insert(
+            "Alice", "/cycle-a",
+            f"---\ncontext:\n  - {two}\n  - url: {two}\n    label: Duplicate\n---\nCard A",
+        )
+        self.insert("Carol", "/cycle-b", f"---\ncontext:\n  url: {one}\n---\nCard B")
         self.assertEqual(
             [card["url"] for card in self.direct(one)["cards"]], [one, two]
         )
@@ -121,17 +125,42 @@ class ReferenceContract:
         self.assertEqual(
             card_references(f"---\ncontext:\n  - {url}\n---\nContent"), [url]
         )
+        self.assertEqual(
+            card_references(f"---\ncontext:\n  url: {url}\n  label: Example card\n---\nContent"),
+            [url],
+        )
+        self.assertEqual(
+            card_references(f"---\ncontext:\n  url: {url}\n---\nContent"), [url]
+        )
+        self.assertEqual(
+            card_references(
+                f"---\ncontext:\n  - {url}\n  - url: https://example.com/other\n    label: Other card\n---\nContent"
+            ),
+            [url, "https://example.com/other"],
+        )
+        self.assertEqual(card_references("---\ncontext: []\n---\nContent"), [])
         with self.assertRaises(ValueError):
             card_references("---\ncontext: 123\n---\nContent")
         with self.assertRaises(ValueError):
             card_references("---\ncontext: null\n---\nContent")
         with self.assertRaises(ValueError):
             card_references("---\ncontext: []")
+        for value in (
+            "{ label: Missing URL }",
+            "{ url: 123 }",
+            "{ url: ftp://example.org/card }",
+            f"{{ url: {url}, label: 123 }}",
+            f"{{ url: {url}, label: null }}",
+            f"[{url}, null]",
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                card_references(f"---\ncontext: {value}\n---\nContent")
 
     def test_invalid_cue_and_nonlocal_url(self):
         for cue in (
             {"intent": "Missing context"},
             {"intent": 10, "context": peer_url("Carol")},
+            {"intent": "Annotated primary", "context": {"url": peer_url("Carol")}},
             {"intent": "External context", "context": "https://example.com/card"},
         ):
             with self.subTest(cue=cue), self.assertRaises(HTTPError) as error:
@@ -143,15 +172,41 @@ class ReferenceContract:
             self.direct(peer_url("Carol") + "/nonexistent")
         self.assertEqual(error.exception.code, 502)
 
-    def test_invalid_reference(self):
+    def test_unavailable_additional_context_does_not_discard_retrieved_cards(self):
+        primary = peer_url("Carol") + "/optional-references"
+        missing = peer_url("Alice") + "/missing"
+        available = peer_url("Bob") + "/available"
+        external = "https://example.com/card"
         self.insert(
             "Carol",
-            "/bad-reference",
-            "---\ncontext: https://example.com/card\n---\nCard",
+            "/optional-references",
+            f"---\ncontext:\n  - url: {missing}\n    label: Missing card\n  - {external}\n  - {available}\n---\nPrimary card",
         )
-        with self.assertRaises(HTTPError) as error:
-            self.direct(peer_url("Carol") + "/bad-reference")
-        self.assertEqual(error.exception.code, 502)
+        self.insert("Bob", "/available", "Available card")
+        result = self.direct(primary)
+        self.assertEqual([card["url"] for card in result["cards"]], [primary, available])
+        self.assertEqual(len(result["warnings"]), 2)
+        self.assertIn(missing, result["warnings"][0])
+        self.assertIn(external, result["warnings"][1])
+
+    def test_malformed_reference_metadata_preserves_retrieved_card(self):
+        url = peer_url("Carol") + "/bad-reference"
+        self.insert("Carol", "/bad-reference", "---\ncontext: 123\n---\nCard")
+        result = self.direct(url)
+        self.assertEqual([card["url"] for card in result["cards"]], [url])
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn(url, result["warnings"][0])
+
+    def test_traversal_limit_preserves_retrieved_cards(self):
+        primary = peer_url("Carol") + "/limited"
+        additional = peer_url("Bob") + "/available"
+        self.insert("Carol", "/limited", f"---\ncontext: {additional}\n---\nCard")
+        self.insert("Bob", "/available", "Additional card")
+        with patch.object(peer_server, "MAX_CARDS", 1):
+            result = self.direct(primary)
+        self.assertEqual([card["url"] for card in result["cards"]], [primary])
+        self.assertEqual(len(result["warnings"]), 1)
+        self.assertIn("limit", result["warnings"][0])
 
 
 class ReferenceSocketTests(ReferenceContract, unittest.TestCase):
